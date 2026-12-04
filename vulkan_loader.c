@@ -5,7 +5,7 @@
 	#define VKLG_ASSERT_MACRO assert;
 #endif
 
-#if VK_HEADER_VERSION > 369 && !defined(VK_NO_PROTOTYPES) && !defined(VGEN_VULKAN_LOADER_DISABLE_VERSION_CHECK)
+#if VK_HEADER_VERSION > 370 && !defined(VK_NO_PROTOTYPES) && !defined(VGEN_VULKAN_LOADER_DISABLE_VERSION_CHECK)
 // If you get an error here, the version of vulkan.h you are using is newer than this generator was expecting. Things should mostly work, but newer functions will not have definitions created and will cause linking errors.
 // Please check for a newer version of vulkan_loader at https://github.com/oracleoftroy/vulkan_loader
 // define VK_NO_PROTOTYPES for a purely dynamic interface or disable this check by defining VGEN_VULKAN_LOADER_DISABLE_VERSION_CHECK.
@@ -529,6 +529,11 @@ void vgen_load_instance_procs(VkInstance instance, struct vgen_vulkan_api *vk)
 #if defined(VK_EXT_cooperative_matrix_maintenance1)
 	vk->vkGetPhysicalDeviceCooperativeMatrixProperties2EXT = (PFN_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT)vk->vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeMatrixProperties2EXT");
 #endif // defined(VK_EXT_cooperative_matrix_maintenance1)
+#if defined(VK_EXT_cooperative_vector)
+	vk->vkGetPhysicalDeviceCooperativeVectorPropertiesEXT = (PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT)vk->vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT");
+	vk->vkConvertCooperativeVectorMatrixEXT = (PFN_vkConvertCooperativeVectorMatrixEXT)vk->vkGetInstanceProcAddr(instance, "vkConvertCooperativeVectorMatrixEXT");
+	vk->vkCmdConvertCooperativeVectorMatrixEXT = (PFN_vkCmdConvertCooperativeVectorMatrixEXT)vk->vkGetInstanceProcAddr(instance, "vkCmdConvertCooperativeVectorMatrixEXT");
+#endif // defined(VK_EXT_cooperative_vector)
 #if defined(VK_EXT_custom_resolve)
 	vk->vkCmdBeginCustomResolveEXT = (PFN_vkCmdBeginCustomResolveEXT)vk->vkGetInstanceProcAddr(instance, "vkCmdBeginCustomResolveEXT");
 #endif // defined(VK_EXT_custom_resolve)
@@ -1854,6 +1859,10 @@ void vgen_load_device_procs(VkDevice device, struct vgen_vulkan_api *vk)
 	vk->vkCmdBeginConditionalRenderingEXT = (PFN_vkCmdBeginConditionalRenderingEXT)vk->vkGetDeviceProcAddr(device, "vkCmdBeginConditionalRenderingEXT");
 	vk->vkCmdEndConditionalRenderingEXT = (PFN_vkCmdEndConditionalRenderingEXT)vk->vkGetDeviceProcAddr(device, "vkCmdEndConditionalRenderingEXT");
 #endif // defined(VK_EXT_conditional_rendering)
+#if defined(VK_EXT_cooperative_vector)
+	vk->vkConvertCooperativeVectorMatrixEXT = (PFN_vkConvertCooperativeVectorMatrixEXT)vk->vkGetDeviceProcAddr(device, "vkConvertCooperativeVectorMatrixEXT");
+	vk->vkCmdConvertCooperativeVectorMatrixEXT = (PFN_vkCmdConvertCooperativeVectorMatrixEXT)vk->vkGetDeviceProcAddr(device, "vkCmdConvertCooperativeVectorMatrixEXT");
+#endif // defined(VK_EXT_cooperative_vector)
 #if defined(VK_EXT_custom_resolve)
 	vk->vkCmdBeginCustomResolveEXT = (PFN_vkCmdBeginCustomResolveEXT)vk->vkGetDeviceProcAddr(device, "vkCmdBeginCustomResolveEXT");
 #endif // defined(VK_EXT_custom_resolve)
@@ -5051,6 +5060,29 @@ VKAPI_ATTR VkResult vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(VkPhysica
 	return pfn_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(physicalDevice, pCooperativeMatrixInfo, pPropertyCount, pProperties);
 }
 #endif // defined(VK_EXT_cooperative_matrix_maintenance1)
+#if defined(VK_EXT_cooperative_vector)
+
+static PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT;
+VKAPI_ATTR VkResult vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(VkPhysicalDevice physicalDevice, uint32_t * pPropertyCount, VkCooperativeVectorPropertiesEXT * pProperties)
+{
+	assert(pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT);
+	return pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(physicalDevice, pPropertyCount, pProperties);
+}
+
+static PFN_vkConvertCooperativeVectorMatrixEXT pfn_vkConvertCooperativeVectorMatrixEXT;
+VKAPI_ATTR VkResult vkConvertCooperativeVectorMatrixEXT(VkDevice device, const VkConvertCooperativeVectorMatrixInfoEXT * pInfo)
+{
+	assert(pfn_vkConvertCooperativeVectorMatrixEXT);
+	return pfn_vkConvertCooperativeVectorMatrixEXT(device, pInfo);
+}
+
+static PFN_vkCmdConvertCooperativeVectorMatrixEXT pfn_vkCmdConvertCooperativeVectorMatrixEXT;
+VKAPI_ATTR void vkCmdConvertCooperativeVectorMatrixEXT(VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoEXT * pInfos)
+{
+	assert(pfn_vkCmdConvertCooperativeVectorMatrixEXT);
+	pfn_vkCmdConvertCooperativeVectorMatrixEXT(commandBuffer, infoCount, pInfos);
+}
+#endif // defined(VK_EXT_cooperative_vector)
 #if defined(VK_EXT_custom_resolve)
 
 static PFN_vkCmdBeginCustomResolveEXT pfn_vkCmdBeginCustomResolveEXT;
@@ -8462,21 +8494,21 @@ VKAPI_ATTR VkResult vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsProper
 #if defined(VK_NV_cooperative_vector)
 
 static PFN_vkConvertCooperativeVectorMatrixNV pfn_vkConvertCooperativeVectorMatrixNV;
-VKAPI_ATTR VkResult vkConvertCooperativeVectorMatrixNV(VkDevice device, const VkConvertCooperativeVectorMatrixInfoNV * pInfo)
+VKAPI_ATTR VkResult vkConvertCooperativeVectorMatrixNV(VkDevice device, const VkConvertCooperativeVectorMatrixInfoEXT * pInfo)
 {
 	assert(pfn_vkConvertCooperativeVectorMatrixNV);
 	return pfn_vkConvertCooperativeVectorMatrixNV(device, pInfo);
 }
 
 static PFN_vkCmdConvertCooperativeVectorMatrixNV pfn_vkCmdConvertCooperativeVectorMatrixNV;
-VKAPI_ATTR void vkCmdConvertCooperativeVectorMatrixNV(VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoNV * pInfos)
+VKAPI_ATTR void vkCmdConvertCooperativeVectorMatrixNV(VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoEXT * pInfos)
 {
 	assert(pfn_vkCmdConvertCooperativeVectorMatrixNV);
 	pfn_vkCmdConvertCooperativeVectorMatrixNV(commandBuffer, infoCount, pInfos);
 }
 
 static PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesNV;
-VKAPI_ATTR VkResult vkGetPhysicalDeviceCooperativeVectorPropertiesNV(VkPhysicalDevice physicalDevice, uint32_t * pPropertyCount, VkCooperativeVectorPropertiesNV * pProperties)
+VKAPI_ATTR VkResult vkGetPhysicalDeviceCooperativeVectorPropertiesNV(VkPhysicalDevice physicalDevice, uint32_t * pPropertyCount, VkCooperativeVectorPropertiesEXT * pProperties)
 {
 	assert(pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesNV);
 	return pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(physicalDevice, pPropertyCount, pProperties);
@@ -9782,6 +9814,11 @@ void vgen_load_instance_procs(VkInstance instance)
 #if defined(VK_EXT_cooperative_matrix_maintenance1)
 	pfn_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT = (PFN_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeMatrixProperties2EXT");
 #endif // defined(VK_EXT_cooperative_matrix_maintenance1)
+#if defined(VK_EXT_cooperative_vector)
+	pfn_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT = (PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT");
+	pfn_vkConvertCooperativeVectorMatrixEXT = (PFN_vkConvertCooperativeVectorMatrixEXT)vkGetInstanceProcAddr(instance, "vkConvertCooperativeVectorMatrixEXT");
+	pfn_vkCmdConvertCooperativeVectorMatrixEXT = (PFN_vkCmdConvertCooperativeVectorMatrixEXT)vkGetInstanceProcAddr(instance, "vkCmdConvertCooperativeVectorMatrixEXT");
+#endif // defined(VK_EXT_cooperative_vector)
 #if defined(VK_EXT_custom_resolve)
 	pfn_vkCmdBeginCustomResolveEXT = (PFN_vkCmdBeginCustomResolveEXT)vkGetInstanceProcAddr(instance, "vkCmdBeginCustomResolveEXT");
 #endif // defined(VK_EXT_custom_resolve)
@@ -11107,6 +11144,10 @@ void vgen_load_device_procs(VkDevice device)
 	pfn_vkCmdBeginConditionalRenderingEXT = (PFN_vkCmdBeginConditionalRenderingEXT)vkGetDeviceProcAddr(device, "vkCmdBeginConditionalRenderingEXT");
 	pfn_vkCmdEndConditionalRenderingEXT = (PFN_vkCmdEndConditionalRenderingEXT)vkGetDeviceProcAddr(device, "vkCmdEndConditionalRenderingEXT");
 #endif // defined(VK_EXT_conditional_rendering)
+#if defined(VK_EXT_cooperative_vector)
+	pfn_vkConvertCooperativeVectorMatrixEXT = (PFN_vkConvertCooperativeVectorMatrixEXT)vkGetDeviceProcAddr(device, "vkConvertCooperativeVectorMatrixEXT");
+	pfn_vkCmdConvertCooperativeVectorMatrixEXT = (PFN_vkCmdConvertCooperativeVectorMatrixEXT)vkGetDeviceProcAddr(device, "vkCmdConvertCooperativeVectorMatrixEXT");
+#endif // defined(VK_EXT_cooperative_vector)
 #if defined(VK_EXT_custom_resolve)
 	pfn_vkCmdBeginCustomResolveEXT = (PFN_vkCmdBeginCustomResolveEXT)vkGetDeviceProcAddr(device, "vkCmdBeginCustomResolveEXT");
 #endif // defined(VK_EXT_custom_resolve)
